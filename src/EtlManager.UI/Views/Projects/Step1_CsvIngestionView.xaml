@@ -1,0 +1,163 @@
+<UserControl x:Class="EtlManager.UI.Views.Projects.Step1_CsvIngestionView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:vm="clr-namespace:EtlManager.UI.ViewModels.Projects">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="300"/>
+        </Grid.RowDefinitions>
+
+        <!-- File Selection -->
+        <materialDesign:Card Grid.Row="0" Padding="16" UniformCornerRadius="8" Margin="0,0,0,16">
+            <StackPanel>
+                <TextBlock Text="Source fichier CSV" FontSize="15" FontWeight="Medium"
+                           Foreground="{DynamicResource MaterialDesign.Brush.Foreground}" Margin="0,0,0,12"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="8"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="8"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox Grid.Column="0"
+                             materialDesign:HintAssist.Hint="Chemin du fichier CSV source..."
+                             Text="{Binding CsvFilePath, UpdateSourceTrigger=PropertyChanged}"
+                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                             IsReadOnly="True"/>
+                    <Button Grid.Column="2"
+                            Style="{StaticResource MaterialDesignOutlinedButton}"
+                            Click="BrowseCsvFile_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="FolderOpen" VerticalAlignment="Center"/>
+                            <TextBlock Text="Parcourir" Margin="6,0,0,0"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Grid.Column="4"
+                            Command="{Binding AnalyzeCsvCommand}"
+                            IsEnabled="{Binding CsvFilePath, Converter={StaticResource StringToBoolConverter}}"
+                            Style="{StaticResource MaterialDesignRaisedButton}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="Eye" VerticalAlignment="Center"/>
+                            <TextBlock Text="Analyser" Margin="6,0,0,0"/>
+                        </StackPanel>
+                    </Button>
+                </Grid>
+
+                <!-- Analysis status -->
+                <StackPanel Orientation="Horizontal" Margin="0,8,0,0"
+                            Visibility="{Binding CsvAnalysisStatus, Converter={StaticResource StringToVisibilityConverter}}">
+                    <ProgressBar IsIndeterminate="{Binding IsAnalyzingCsv}"
+                                 Width="20" Height="20"
+                                 Style="{StaticResource MaterialDesignCircularProgressBar}"
+                                 Visibility="{Binding IsAnalyzingCsv, Converter={StaticResource BoolToVisibilityConverter}}"
+                                 Margin="0,0,8,0"/>
+                    <TextBlock Text="{Binding CsvAnalysisStatus}"
+                               Foreground="{DynamicResource MaterialDesign.Brush.Foreground}"
+                               Opacity="0.7" FontSize="12" VerticalAlignment="Center"/>
+                </StackPanel>
+            </StackPanel>
+        </materialDesign:Card>
+
+        <!-- Format Configuration -->
+        <materialDesign:Card Grid.Row="1" Padding="16" UniformCornerRadius="8" Margin="0,0,0,16">
+            <StackPanel>
+                <TextBlock Text="Configuration du format" FontSize="15" FontWeight="Medium"
+                           Foreground="{DynamicResource MaterialDesign.Brush.Foreground}" Margin="0,0,0,12"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="16"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="16"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="16"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <ComboBox Grid.Column="0"
+                              materialDesign:HintAssist.Hint="Délimiteur"
+                              ItemsSource="{Binding DelimiterOptions}"
+                              SelectedItem="{Binding SelectedDelimiter}"
+                              Style="{StaticResource MaterialDesignOutlinedComboBox}"/>
+
+                    <ComboBox Grid.Column="2"
+                              materialDesign:HintAssist.Hint="Encodage"
+                              ItemsSource="{Binding EncodingOptions}"
+                              SelectedItem="{Binding SelectedEncoding}"
+                              Style="{StaticResource MaterialDesignOutlinedComboBox}"/>
+
+                    <TextBox Grid.Column="4"
+                             materialDesign:HintAssist.Hint="Lignes à ignorer (en-têtes)"
+                             Text="{Binding Project.CsvIngestion.SkipRows}"
+                             Style="{StaticResource MaterialDesignOutlinedTextBox}"/>
+
+                    <CheckBox Grid.Column="6"
+                              Content="Première ligne = en-têtes"
+                              IsChecked="{Binding Project.CsvIngestion.HasHeaders}"
+                              VerticalAlignment="Center"
+                              Foreground="{DynamicResource MaterialDesign.Brush.Foreground}"/>
+                </Grid>
+            </StackPanel>
+        </materialDesign:Card>
+
+        <!-- Detected Columns -->
+        <materialDesign:Card Grid.Row="2" Padding="0" UniformCornerRadius="8" Margin="0,0,0,16">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <Border Grid.Row="0" Padding="16,10"
+                        BorderBrush="{DynamicResource MaterialDesign.Brush.DataGrid.ColumnHeader.Border}"
+                        BorderThickness="0,0,0,1">
+                    <TextBlock Text="{Binding CsvColumns.Count, StringFormat='Colonnes détectées ({0})'}"
+                               FontSize="14" FontWeight="Medium"
+                               Foreground="{DynamicResource MaterialDesign.Brush.Foreground}"/>
+                </Border>
+                <DataGrid Grid.Row="1" MaxHeight="200"
+                          ItemsSource="{Binding CsvColumns}"
+                          AutoGenerateColumns="False"
+                          CanUserAddRows="False"
+                          Style="{StaticResource MaterialDesignDataGrid}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="#" Binding="{Binding Index}" Width="50" IsReadOnly="True"/>
+                        <DataGridTextColumn Header="Nom colonne" Binding="{Binding Name}" Width="200"/>
+                        <DataGridTextColumn Header="Type détecté" Binding="{Binding DetectedType}" Width="120"/>
+                        <DataGridTextColumn Header="Longueur max" Binding="{Binding MaxLength}" Width="100" IsReadOnly="True"/>
+                        <DataGridTextColumn Header="Exemple valeur" Binding="{Binding SampleValue}" Width="*" IsReadOnly="True"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </materialDesign:Card>
+
+        <!-- CSV Preview Table -->
+        <materialDesign:Card Grid.Row="3" Padding="0" UniformCornerRadius="8">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <Border Grid.Row="0" Padding="16,10"
+                        BorderBrush="{DynamicResource MaterialDesign.Brush.DataGrid.ColumnHeader.Border}"
+                        BorderThickness="0,0,0,1">
+                    <TextBlock Text="Aperçu des données (20 premières lignes)"
+                               FontSize="14" FontWeight="Medium"
+                               Foreground="{DynamicResource MaterialDesign.Brush.Foreground}"/>
+                </Border>
+                <DataGrid Grid.Row="1"
+                          ItemsSource="{Binding CsvPreviewRows}"
+                          AutoGenerateColumns="True"
+                          CanUserAddRows="False"
+                          IsReadOnly="True"
+                          Style="{StaticResource MaterialDesignDataGrid}"
+                          HorizontalScrollBarVisibility="Auto"/>
+            </Grid>
+        </materialDesign:Card>
+    </Grid>
+</UserControl>

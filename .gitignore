@@ -1,0 +1,41 @@
+## .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+*.userprefs
+packages/
+*.nupkg
+publish/
+
+## SQLite local DB
+*.db
+*.db-shm
+*.db-wal
+
+## Logs
+logs/
+*.log
+
+## Secrets / config sensibles
+appsettings.*.json
+!appsettings.json
+secrets.json
+
+## OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+## IDE
+.idea/
+*.swp
+
+## Build output
+**/Release/
+**/Debug/
+TestResults/
+
+## Projects data (keep structure, exclude runtime files)
+projects/**/*.db

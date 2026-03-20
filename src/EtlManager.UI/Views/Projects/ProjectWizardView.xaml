@@ -1,0 +1,186 @@
+<UserControl x:Class="EtlManager.UI.Views.Projects.ProjectWizardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:vm="clr-namespace:EtlManager.UI.ViewModels.Projects"
+             xmlns:views="clr-namespace:EtlManager.UI.Views.Projects"
+             d:DataContext="{d:DesignInstance vm:ProjectWizardViewModel}">
+
+    <Grid Background="{DynamicResource MaterialDesign.Brush.Background}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>  <!-- Header -->
+            <RowDefinition Height="Auto"/>  <!-- Steps breadcrumb -->
+            <RowDefinition Height="*"/>     <!-- Step content -->
+            <RowDefinition Height="Auto"/>  <!-- Navigation buttons -->
+        </Grid.RowDefinitions>
+
+        <!-- ===== WIZARD HEADER ===== -->
+        <Border Grid.Row="0" Padding="24,16"
+                BorderBrush="{DynamicResource MaterialDesign.Brush.DataGrid.ColumnHeader.Border}"
+                BorderThickness="0,0,0,1">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="{Binding Project.Name, StringFormat='Projet: {0}', FallbackValue='Nouveau projet ETL'}"
+                               FontSize="22" FontWeight="Light"
+                               Foreground="{DynamicResource MaterialDesign.Brush.Foreground}"/>
+                    <TextBlock Text="{Binding CurrentStepTitle, StringFormat='Étape: {0}'}"
+                               Foreground="{DynamicResource MaterialDesign.Brush.Primary}"
+                               FontSize="13" Margin="0,4,0,0"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <Button Command="{Binding SaveProjectCommand}"
+                            Style="{StaticResource MaterialDesignOutlinedButton}"
+                            Margin="0,0,8,0">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="ContentSave" VerticalAlignment="Center"/>
+                            <TextBlock Text="Sauvegarder" Margin="6,0,0,0"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ===== STEP INDICATORS ===== -->
+        <Border Grid.Row="1" Padding="24,12"
+                Background="{DynamicResource MaterialDesign.Brush.Card.Background}">
+            <ItemsControl ItemsSource="{Binding Steps}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Rows="1"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button Command="{Binding DataContext.GoToStepCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                CommandParameter="{Binding Index}"
+                                Style="{StaticResource MaterialDesignFlatButton}"
+                                Padding="8,4">
+                            <StackPanel HorizontalAlignment="Center">
+                                <Border Width="36" Height="36" CornerRadius="18"
+                                        HorizontalAlignment="Center"
+                                        Background="{Binding IsActive, Converter={StaticResource BoolToBrushConverter}, ConverterParameter='Primary|Card'}">
+                                    <materialDesign:PackIcon Kind="{Binding Icon}"
+                                                             Width="20" Height="20"
+                                                             HorizontalAlignment="Center"
+                                                             VerticalAlignment="Center"
+                                                             Foreground="{Binding IsActive, Converter={StaticResource BoolToBrushConverter}, ConverterParameter='White|Foreground'}"/>
+                                </Border>
+                                <TextBlock Text="{Binding Title}"
+                                           HorizontalAlignment="Center"
+                                           FontSize="11" Margin="0,4,0,0"
+                                           FontWeight="{Binding IsActive, Converter={StaticResource BoolToFontWeightConverter}}"
+                                           Foreground="{DynamicResource MaterialDesign.Brush.Foreground}"
+                                           Opacity="{Binding IsActive, Converter={StaticResource BoolToOpacityConverter}}"/>
+                            </StackPanel>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </Border>
+
+        <!-- ===== STEP CONTENT (switched by CurrentStep) ===== -->
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+            <Grid Margin="24">
+                <!-- Validation errors banner -->
+                <StackPanel Margin="0,0,0,16"
+                            Visibility="{Binding ValidationErrors.Count, Converter={StaticResource IntToVisibilityConverter}}">
+                    <materialDesign:Card Background="#FFD32F2F" Padding="12" UniformCornerRadius="4">
+                        <StackPanel>
+                            <TextBlock Text="Veuillez corriger les erreurs suivantes:"
+                                       Foreground="White" FontWeight="Medium" Margin="0,0,0,6"/>
+                            <ItemsControl ItemsSource="{Binding ValidationErrors}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding, StringFormat='• {0}'}"
+                                                   Foreground="White" FontSize="12"/>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </materialDesign:Card>
+                </StackPanel>
+
+                <!-- Step 0: Project Info -->
+                <views:Step0_ProjectInfoView Visibility="{Binding CurrentStep, Converter={StaticResource IntToVisibilityConverter}, ConverterParameter='0'}"/>
+
+                <!-- Step 1: CSV Ingestion -->
+                <views:Step1_CsvIngestionView Visibility="{Binding CurrentStep, Converter={StaticResource IntToVisibilityConverter}, ConverterParameter='1'}"/>
+
+                <!-- Step 2: Staging -->
+                <views:Step2_StagingView Visibility="{Binding CurrentStep, Converter={StaticResource IntToVisibilityConverter}, ConverterParameter='2'}"/>
+
+                <!-- Step 3: ODS -->
+                <views:Step3_OdsView Visibility="{Binding CurrentStep, Converter={StaticResource IntToVisibilityConverter}, ConverterParameter='3'}"/>
+
+                <!-- Step 4: Dimensions -->
+                <views:Step4_DimensionsView Visibility="{Binding CurrentStep, Converter={StaticResource IntToVisibilityConverter}, ConverterParameter='4'}"/>
+
+                <!-- Step 5: Fact Table -->
+                <views:Step5_FactView Visibility="{Binding CurrentStep, Converter={StaticResource IntToVisibilityConverter}, ConverterParameter='5'}"/>
+
+                <!-- Step 6: Post Processing -->
+                <views:Step6_PostProcessingView Visibility="{Binding CurrentStep, Converter={StaticResource IntToVisibilityConverter}, ConverterParameter='6'}"/>
+            </Grid>
+        </ScrollViewer>
+
+        <!-- ===== NAVIGATION BUTTONS ===== -->
+        <Border Grid.Row="3" Padding="24,12"
+                BorderBrush="{DynamicResource MaterialDesign.Brush.DataGrid.ColumnHeader.Border}"
+                BorderThickness="0,1,0,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Step counter -->
+                <TextBlock Grid.Column="0" VerticalAlignment="Center"
+                           Foreground="{DynamicResource MaterialDesign.Brush.Foreground}"
+                           Opacity="0.6" FontSize="12">
+                    <TextBlock.Text>
+                        <MultiBinding StringFormat="Étape {0} sur {1}">
+                            <Binding Path="CurrentStep" Converter="{StaticResource AddOneConverter}"/>
+                            <Binding Path="Steps.Count"/>
+                        </MultiBinding>
+                    </TextBlock.Text>
+                </TextBlock>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <Button Command="{Binding GoPreviousCommand}"
+                            IsEnabled="{Binding CanGoPrevious}"
+                            Style="{StaticResource MaterialDesignOutlinedButton}"
+                            Margin="0,0,8,0">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="ChevronLeft" VerticalAlignment="Center"/>
+                            <TextBlock Text="Précédent" Margin="4,0,0,0"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button Command="{Binding GoNextCommand}"
+                            IsEnabled="{Binding CanGoNext}"
+                            Style="{StaticResource MaterialDesignRaisedButton}"
+                            Visibility="{Binding IsLastStep, Converter={StaticResource InverseBoolToVisibilityConverter}}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Suivant" Margin="0,0,4,0"/>
+                            <materialDesign:PackIcon Kind="ChevronRight" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button Command="{Binding SaveProjectCommand}"
+                            Style="{StaticResource MaterialDesignRaisedButton}"
+                            Background="{DynamicResource MaterialDesign.Brush.Secondary}"
+                            Visibility="{Binding IsLastStep, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="Check" VerticalAlignment="Center"/>
+                            <TextBlock Text="Créer le projet" Margin="6,0,0,0"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

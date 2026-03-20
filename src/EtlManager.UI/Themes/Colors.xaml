@@ -1,0 +1,43 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:converters="clr-namespace:EtlManager.UI.Converters">
+
+    <!-- Converters -->
+    <converters:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
+    <converters:InverseBoolToVisibilityConverter x:Key="InverseBoolToVisibilityConverter"/>
+    <converters:NullToVisibilityConverter x:Key="NullToVisibilityConverter"/>
+    <converters:StringToBoolConverter x:Key="StringToBoolConverter"/>
+    <converters:StringToVisibilityConverter x:Key="StringToVisibilityConverter"/>
+    <converters:IntToVisibilityConverter x:Key="IntToVisibilityConverter"/>
+    <converters:AddOneConverter x:Key="AddOneConverter"/>
+    <converters:ExecutionStatusToIconConverter x:Key="ExecutionStatusToIconConverter"/>
+    <converters:ExecutionStatusToColorConverter x:Key="ExecutionStatusToColorConverter"/>
+    <converters:TimeSpanToStringConverter x:Key="TimeSpanToStringConverter"/>
+    <converters:NullToIconConverter x:Key="NullToIconConverter"/>
+    <converters:NullToColorConverter x:Key="NullToColorConverter"/>
+    <converters:IntToColorConverter x:Key="IntToColorConverter"/>
+    <converters:BoolToOpacityConverter x:Key="BoolToOpacityConverter"/>
+    <converters:BoolToFontWeightConverter x:Key="BoolToFontWeightConverter"/>
+    <converters:NameToSlugConverter x:Key="NameToSlugConverter"/>
+    <converters:EnumToBoolConverter x:Key="EnumToBoolConverter"/>
+    <converters:EnumToVisibilityConverter x:Key="EnumToVisibilityConverter"/>
+    <converters:BoolToIconConverter x:Key="BoolToIconConverter"/>
+    <converters:BoolToWidthConverter x:Key="BoolToWidthConverter"/>
+    <converters:BoolToBrushConverter x:Key="BoolToBrushConverter"/>
+
+    <!-- Custom Colors -->
+    <Color x:Key="EtlPrimaryColor">#3F51B5</Color>
+    <Color x:Key="EtlSecondaryColor">#00BCD4</Color>
+    <Color x:Key="EtlSuccessColor">#4CAF50</Color>
+    <Color x:Key="EtlWarningColor">#FF9800</Color>
+    <Color x:Key="EtlErrorColor">#F44336</Color>
+    <Color x:Key="EtlStagingColor">#00BCD4</Color>
+    <Color x:Key="EtlOdsColor">#4CAF50</Color>
+    <Color x:Key="EtlDimColor">#FF9800</Color>
+    <Color x:Key="EtlFactColor">#9C27B0</Color>
+
+    <SolidColorBrush x:Key="EtlPrimaryBrush" Color="{StaticResource EtlPrimaryColor}"/>
+    <SolidColorBrush x:Key="EtlSuccessBrush" Color="{StaticResource EtlSuccessColor}"/>
+    <SolidColorBrush x:Key="EtlWarningBrush" Color="{StaticResource EtlWarningColor}"/>
+    <SolidColorBrush x:Key="EtlErrorBrush" Color="{StaticResource EtlErrorColor}"/>
+</ResourceDictionary>

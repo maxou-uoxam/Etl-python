@@ -1,0 +1,143 @@
+<UserControl x:Class="EtlManager.UI.Views.Projects.Step5_FactView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Fact Table Config -->
+        <materialDesign:Card Grid.Row="0" Padding="16" UniformCornerRadius="8" Margin="0,0,0,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="120"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="200"/>
+                </Grid.ColumnDefinitions>
+                <TextBox Grid.Column="0"
+                         materialDesign:HintAssist.Hint="Schéma (fact)"
+                         Text="{Binding Project.FactTable.Schema}"
+                         Style="{StaticResource MaterialDesignOutlinedTextBox}"/>
+                <TextBox Grid.Column="2"
+                         materialDesign:HintAssist.Hint="Nom de la table de faits *"
+                         Text="{Binding FactTableName, UpdateSourceTrigger=PropertyChanged}"
+                         Style="{StaticResource MaterialDesignOutlinedTextBox}"/>
+                <TextBox Grid.Column="4"
+                         materialDesign:HintAssist.Hint="Table source ODS"
+                         Text="{Binding Project.FactTable.SourceTable}"
+                         Style="{StaticResource MaterialDesignOutlinedTextBox}"/>
+            </Grid>
+        </materialDesign:Card>
+
+        <!-- Dimension Joins -->
+        <materialDesign:Card Grid.Row="1" Padding="0" UniformCornerRadius="8" Margin="0,0,0,12">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <Border Grid.Row="0" Padding="16,10"
+                        BorderBrush="{DynamicResource MaterialDesign.Brush.DataGrid.ColumnHeader.Border}"
+                        BorderThickness="0,0,0,1">
+                    <Grid>
+                        <TextBlock Text="Jointures avec les dimensions"
+                                   FontSize="14" FontWeight="Medium"
+                                   Foreground="{DynamicResource MaterialDesign.Brush.Foreground}"/>
+                        <Button HorizontalAlignment="Right"
+                                Command="{Binding AddDimensionJoinCommand}"
+                                Style="{StaticResource MaterialDesignIconButton}">
+                            <materialDesign:PackIcon Kind="Plus"/>
+                        </Button>
+                    </Grid>
+                </Border>
+                <ItemsControl Grid.Row="1" ItemsSource="{Binding DimensionJoins}" Margin="8">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <materialDesign:Card Margin="0,0,0,8" Padding="12" UniformCornerRadius="6">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="12"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="12"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="12"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="12"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBox Grid.Column="0"
+                                             materialDesign:HintAssist.Hint="Nom dimension"
+                                             Text="{Binding DimensionName}"
+                                             Style="{StaticResource MaterialDesignOutlinedTextBox}"/>
+                                    <TextBox Grid.Column="2"
+                                             materialDesign:HintAssist.Hint="Colonne SK à récupérer"
+                                             Text="{Binding SurrogateKeyColumn}"
+                                             Style="{StaticResource MaterialDesignOutlinedTextBox}"/>
+                                    <TextBox Grid.Column="4"
+                                             materialDesign:HintAssist.Hint="Clé source = Clé dimension"
+                                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                                             ToolTip="Format: col_source=col_dim (ex: id_client=id_client)"/>
+
+                                    <CheckBox Grid.Column="6"
+                                              Content="Requis (INNER)"
+                                              IsChecked="{Binding IsRequired}"
+                                              VerticalAlignment="Center"
+                                              Foreground="{DynamicResource MaterialDesign.Brush.Foreground}"/>
+
+                                    <Button Grid.Column="8"
+                                            Command="{Binding DataContext.RemoveDimensionJoinCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}"
+                                            Style="{StaticResource MaterialDesignIconButton}"
+                                            Foreground="{DynamicResource MaterialDesign.Brush.Validation.Error}">
+                                        <materialDesign:PackIcon Kind="Delete" Width="18" Height="18"/>
+                                    </Button>
+                                </Grid>
+                            </materialDesign:Card>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Grid>
+        </materialDesign:Card>
+
+        <!-- Fact Measures -->
+        <materialDesign:Card Grid.Row="2" Padding="0" UniformCornerRadius="8">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <Border Grid.Row="0" Padding="16,10"
+                        BorderBrush="{DynamicResource MaterialDesign.Brush.DataGrid.ColumnHeader.Border}"
+                        BorderThickness="0,0,0,1">
+                    <TextBlock Text="Colonnes de mesures et attributs"
+                               FontSize="14" FontWeight="Medium"
+                               Foreground="{DynamicResource MaterialDesign.Brush.Foreground}"/>
+                </Border>
+                <DataGrid Grid.Row="1"
+                          ItemsSource="{Binding FactColumns}"
+                          AutoGenerateColumns="False"
+                          CanUserAddRows="True"
+                          Style="{StaticResource MaterialDesignDataGrid}">
+                    <DataGrid.Columns>
+                        <DataGridCheckBoxColumn Header="✓" Binding="{Binding IsSelected}" Width="50"/>
+                        <DataGridTextColumn Header="Colonne source (ODS)" Binding="{Binding SourceColumn}" Width="*"/>
+                        <DataGridTextColumn Header="Colonne cible (fait)" Binding="{Binding TargetColumn}" Width="*"/>
+                        <DataGridComboBoxColumn Header="Type" SelectedItemBinding="{Binding DataType}" Width="100"/>
+                        <DataGridTextColumn Header="Précision" Binding="{Binding Precision}" Width="80"/>
+                        <DataGridTextColumn Header="Échelle" Binding="{Binding Scale}" Width="70"/>
+                        <DataGridComboBoxColumn Header="Rôle" SelectedItemBinding="{Binding Role}" Width="100"/>
+                        <DataGridCheckBoxColumn Header="Null" Binding="{Binding IsNullable}" Width="50"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </materialDesign:Card>
+    </Grid>
+</UserControl>

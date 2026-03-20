@@ -1,0 +1,162 @@
+<UserControl x:Class="EtlManager.UI.Views.Projects.Step6_PostProcessingView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes">
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="16"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Options -->
+        <StackPanel Grid.Column="0">
+            <materialDesign:Card Padding="16" UniformCornerRadius="8" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="Options de finalisation" FontSize="15" FontWeight="Medium"
+                               Foreground="{DynamicResource MaterialDesign.Brush.Foreground}" Margin="0,0,0,16"/>
+
+                    <materialDesign:Card Background="{DynamicResource MaterialDesign.Brush.Card.Background}"
+                                         Padding="12" UniformCornerRadius="6" Margin="0,0,0,8">
+                        <CheckBox Content="Déplacer vers dossier de sortie si succès"
+                                  IsChecked="{Binding MoveToOutputOnSuccess}"
+                                  Foreground="{DynamicResource MaterialDesign.Brush.Foreground}">
+                            <CheckBox.ToolTip>
+                                <TextBlock Text="{Binding Project.OutputFolderTemplate, StringFormat='Déplacement vers: {0}'}"/>
+                            </CheckBox.ToolTip>
+                        </CheckBox>
+                    </materialDesign:Card>
+
+                    <materialDesign:Card Background="{DynamicResource MaterialDesign.Brush.Card.Background}"
+                                         Padding="12" UniformCornerRadius="6" Margin="0,0,0,8">
+                        <CheckBox Content="Archiver le fichier source si succès"
+                                  IsChecked="{Binding Project.PostProcessing.ArchiveOnSuccess}"
+                                  Foreground="{DynamicResource MaterialDesign.Brush.Foreground}"/>
+                    </materialDesign:Card>
+
+                    <materialDesign:Card Background="{DynamicResource MaterialDesign.Brush.Card.Background}"
+                                         Padding="12" UniformCornerRadius="6" Margin="0,0,0,8">
+                        <CheckBox Content="ROLLBACK complet en cas d'erreur"
+                                  IsChecked="{Binding RollbackOnError}"
+                                  Foreground="{DynamicResource MaterialDesign.Brush.Foreground}"/>
+                    </materialDesign:Card>
+
+                    <materialDesign:Card Background="{DynamicResource MaterialDesign.Brush.Card.Background}"
+                                         Padding="12" UniformCornerRadius="6">
+                        <CheckBox Content="Supprimer le fichier source après traitement"
+                                  IsChecked="{Binding Project.PostProcessing.DeleteSourceOnSuccess}"
+                                  Foreground="{DynamicResource MaterialDesign.Brush.Foreground}"/>
+                    </materialDesign:Card>
+                </StackPanel>
+            </materialDesign:Card>
+
+            <!-- Summary -->
+            <materialDesign:Card Padding="16" UniformCornerRadius="8">
+                <StackPanel>
+                    <TextBlock Text="Récapitulatif du projet" FontSize="15" FontWeight="Medium"
+                               Foreground="{DynamicResource MaterialDesign.Brush.Foreground}" Margin="0,0,0,12"/>
+
+                    <Grid Margin="0,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Source CSV:" Opacity="0.6"
+                                   Foreground="{DynamicResource MaterialDesign.Brush.Foreground}"/>
+                        <materialDesign:PackIcon Grid.Column="1"
+                                                 Kind="{Binding Project.CsvIngestion, Converter={StaticResource NullToIconConverter}, ConverterParameter='CheckCircle|CircleOutline'}"
+                                                 Foreground="{Binding Project.CsvIngestion, Converter={StaticResource NullToColorConverter}, ConverterParameter='#4CAF50|#9E9E9E'}"/>
+                    </Grid>
+                    <Grid Margin="0,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Staging:" Opacity="0.6"
+                                   Foreground="{DynamicResource MaterialDesign.Brush.Foreground}"/>
+                        <TextBlock Grid.Column="1" Text="{Binding StagingTableName}"
+                                   Foreground="{DynamicResource MaterialDesign.Brush.Foreground}"
+                                   FontWeight="Medium"/>
+                    </Grid>
+                    <Grid Margin="0,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="ODS:" Opacity="0.6"
+                                   Foreground="{DynamicResource MaterialDesign.Brush.Foreground}"/>
+                        <TextBlock Grid.Column="1" Text="{Binding OdsTableName}"
+                                   Foreground="{DynamicResource MaterialDesign.Brush.Foreground}"
+                                   FontWeight="Medium"/>
+                    </Grid>
+                    <Grid Margin="0,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Dimensions:" Opacity="0.6"
+                                   Foreground="{DynamicResource MaterialDesign.Brush.Foreground}"/>
+                        <TextBlock Grid.Column="1" Text="{Binding Dimensions.Count}"
+                                   Foreground="{DynamicResource MaterialDesign.Brush.Primary}"
+                                   FontWeight="Bold"/>
+                    </Grid>
+                    <Grid Margin="0,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Table de faits:" Opacity="0.6"
+                                   Foreground="{DynamicResource MaterialDesign.Brush.Foreground}"/>
+                        <TextBlock Grid.Column="1" Text="{Binding FactTableName, FallbackValue='Non configuré'}"
+                                   Foreground="{DynamicResource MaterialDesign.Brush.Foreground}"
+                                   FontWeight="Medium"/>
+                    </Grid>
+                </StackPanel>
+            </materialDesign:Card>
+        </StackPanel>
+
+        <!-- File Structure Preview -->
+        <materialDesign:Card Grid.Column="2" Padding="16" UniformCornerRadius="8">
+            <StackPanel>
+                <TextBlock Text="Structure de fichiers générée" FontSize="15" FontWeight="Medium"
+                           Foreground="{DynamicResource MaterialDesign.Brush.Foreground}" Margin="0,0,0,12"/>
+                <TextBlock Text="(Git-friendly · Versioning · CI/CD ready)"
+                           FontSize="11" Opacity="0.5"
+                           Foreground="{DynamicResource MaterialDesign.Brush.Foreground}"
+                           Margin="0,0,0,12"/>
+
+                <!-- Tree preview -->
+                <Border Background="{DynamicResource MaterialDesign.Brush.Card.Background}"
+                        CornerRadius="6" Padding="12">
+                    <TextBlock FontFamily="Consolas" FontSize="12"
+                               Foreground="{DynamicResource MaterialDesign.Brush.Foreground}"
+                               xml:space="preserve">
+projects/
+└── <Run Text="{Binding Project.Name, Converter={StaticResource NameToSlugConverter}}"/>/
+    ├── project.yaml
+    ├── transformations/
+    │   ├── staging/
+    │   │   └── load_staging.sql
+    │   ├── ods/
+    │   │   ├── transformations.sql
+    │   │   └── transformations.py
+    │   └── dwh/
+    │       ├── dimensions/
+    │       │   └── dim_{name}.sql
+    │       └── facts/
+    │           └── fact_{name}.sql
+    ├── schemas/
+    │   ├── staging_tables.json
+    │   ├── ods_tables.json
+    │   └── dwh_tables.json
+    └── documentation/
+        ├── data_lineage.md
+        ├── metrics.json
+        └── schema_diagram.mmd
+                    </TextBlock>
+                </Border>
+            </StackPanel>
+        </materialDesign:Card>
+    </Grid>
+</UserControl>

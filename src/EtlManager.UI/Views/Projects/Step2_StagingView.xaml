@@ -1,0 +1,120 @@
+<UserControl x:Class="EtlManager.UI.Views.Projects.Step2_StagingView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Configuration -->
+        <materialDesign:Card Grid.Row="0" Padding="16" UniformCornerRadius="8" Margin="0,0,0,16">
+            <StackPanel>
+                <TextBlock Text="Configuration Staging" FontSize="15" FontWeight="Medium"
+                           Foreground="{DynamicResource MaterialDesign.Brush.Foreground}" Margin="0,0,0,12"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="150"/>
+                        <ColumnDefinition Width="16"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="16"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="16"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox Grid.Column="0"
+                             materialDesign:HintAssist.Hint="Schéma (ex: sta)"
+                             Text="{Binding Project.Staging.Schema}"
+                             Style="{StaticResource MaterialDesignOutlinedTextBox}"/>
+                    <TextBox Grid.Column="2"
+                             materialDesign:HintAssist.Hint="Nom de la table staging *"
+                             Text="{Binding StagingTableName, UpdateSourceTrigger=PropertyChanged}"
+                             Style="{StaticResource MaterialDesignOutlinedTextBox}"/>
+                    <CheckBox Grid.Column="4" Content="TRUNCATE avant chargement"
+                              IsChecked="{Binding Project.Staging.TruncateBeforeLoad}"
+                              VerticalAlignment="Center"
+                              Foreground="{DynamicResource MaterialDesign.Brush.Foreground}"/>
+                    <CheckBox Grid.Column="6" Content="Créer table si inexistante"
+                              IsChecked="{Binding Project.Staging.CreateTableIfNotExists}"
+                              VerticalAlignment="Center"
+                              Foreground="{DynamicResource MaterialDesign.Brush.Foreground}"/>
+                </Grid>
+
+                <TextBlock Text="{Binding StagingColumns.Count, StringFormat='Toutes les colonnes sont VARCHAR(4000). {0} colonnes sélectionnables.'}"
+                           FontSize="11" Opacity="0.6" Margin="0,8,0,0"
+                           Foreground="{DynamicResource MaterialDesign.Brush.Foreground}"/>
+            </StackPanel>
+        </materialDesign:Card>
+
+        <!-- Column Selection Grid -->
+        <materialDesign:Card Grid.Row="1" Padding="0" UniformCornerRadius="8">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <Border Grid.Row="0" Padding="16,10"
+                        BorderBrush="{DynamicResource MaterialDesign.Brush.DataGrid.ColumnHeader.Border}"
+                        BorderThickness="0,0,0,1">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0"
+                                   Text="{Binding StagingColumns.Count, StringFormat='Sélection des colonnes ({0})'}"
+                                   FontSize="14" FontWeight="Medium"
+                                   Foreground="{DynamicResource MaterialDesign.Brush.Foreground}"/>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal">
+                            <Button Style="{StaticResource MaterialDesignFlatButton}"
+                                    Content="Tout sélectionner" Padding="8,0"
+                                    Click="SelectAll_Click"/>
+                            <Button Style="{StaticResource MaterialDesignFlatButton}"
+                                    Content="Tout désélectionner" Padding="8,0"
+                                    Click="DeselectAll_Click"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <DataGrid Grid.Row="1"
+                          ItemsSource="{Binding StagingColumns}"
+                          AutoGenerateColumns="False"
+                          CanUserAddRows="False"
+                          Style="{StaticResource MaterialDesignDataGrid}">
+                    <DataGrid.Columns>
+                        <DataGridCheckBoxColumn Header="✓" Binding="{Binding IsSelected}" Width="50"/>
+                        <DataGridTextColumn Header="Colonne source" Binding="{Binding SourceColumnName}" Width="*" IsReadOnly="True"/>
+                        <DataGridTextColumn Header="Colonne cible" Binding="{Binding TargetColumnName}" Width="*"/>
+                        <DataGridTextColumn Header="Type SQL" Binding="{Binding DataType}" Width="150"/>
+                        <DataGridTemplateColumn Header="Ordre" Width="80">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBox Text="{Binding SortOrder}" TextAlignment="Center"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </materialDesign:Card>
+
+        <!-- Batch Size -->
+        <materialDesign:Card Grid.Row="2" Padding="16" UniformCornerRadius="8" Margin="0,16,0,0">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="Taille de lot (batch):" VerticalAlignment="Center"
+                           Foreground="{DynamicResource MaterialDesign.Brush.Foreground}" Margin="0,0,12,0"/>
+                <TextBox Text="{Binding Project.Staging.BatchSize}"
+                         Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                         Width="120"
+                         materialDesign:HintAssist.Hint="ex: 10000"/>
+                <TextBlock Text="lignes par transaction" VerticalAlignment="Center"
+                           Foreground="{DynamicResource MaterialDesign.Brush.Foreground}"
+                           Opacity="0.6" Margin="8,0,0,0"/>
+            </StackPanel>
+        </materialDesign:Card>
+    </Grid>
+</UserControl>
